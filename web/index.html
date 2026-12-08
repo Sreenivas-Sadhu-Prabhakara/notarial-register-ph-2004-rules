@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Notarial Register · 2004 Rules on Notarial Practice · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Notarial Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="The file your register is written into"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Notaries public · Philippines · 2004 Rules on Notarial Practice</p>
+    <h1>The notarial register, kept as Rule VI asks for it</h1>
+    <p class="lede">Every field Rule VI, Sec. 2 requires, the page and document number for the instrument itself, the weekly certification, and the monthly copies for the Clerk of Court. Entries are append-only: a mistake is corrected by a new entry that leaves the original readable.</p>
+    <div class="who">
+      <span class="pill">Notaries public and their secretaries</span>
+      <span class="pill reg">A.M. No. 02-8-13-SC · Rules II–VI</span>
+      <span class="pill">Offline, on your own machine</span>
+    </div>
+  </section>
+
+  <div class="statusbar" id="statusbar"></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="record" aria-pressed="true">Record an act</button>
+    <button type="button" data-tab="register" aria-pressed="false">The register</button>
+    <button type="button" data-tab="pages" aria-pressed="false">Register pages</button>
+    <button type="button" data-tab="returns" aria-pressed="false">Weekly &amp; monthly</button>
+    <button type="button" data-tab="inspection" aria-pressed="false">Inspection</button>
+    <button type="button" data-tab="correct" aria-pressed="false">Correct an entry</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Notary &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── record an act ───────── -->
+  <section class="card panel" id="panel-record">
+    <h2>Record a notarial act</h2>
+    <p class="hint">Rule VI, Sec. 2(a) requires the register entry to be made <strong>at the time of notarization</strong>. Once a line is written here it cannot be deleted or rewritten — only corrected by a later entry. Check it before you record it.</p>
+
+    <div class="result-primary" id="landing">
+      <div class="k">This act will be recorded at</div>
+      <div class="v" id="landing-ref">—</div>
+      <div class="sub" id="landing-sub"></div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="kind">Kind of entry <span class="hint">Rule VI, Secs. 2(a), 2(b), 2(a)(10)</span></label>
+        <select id="kind"></select>
+      </div>
+      <div class="field">
+        <label for="act">Type of notarial act <span class="hint">Sec. 2(a)(3) · Rule IV, Sec. 1(a)</span></label>
+        <select id="act"></select>
+      </div>
+    </div>
+    <p class="basisline" id="act-basis"></p>
+
+    <div class="row2">
+      <div class="field">
+        <label for="act-at">Date and time of day <span class="hint">Sec. 2(a)(2) — the time is required, not optional</span></label>
+        <div class="inp"><input type="datetime-local" id="act-at"></div>
+      </div>
+      <div class="field">
+        <label for="recorded-by">Entered by <span class="hint">the notary, or the secretary writing under direction</span></label>
+        <div class="inp"><input type="text" id="recorded-by" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="title">Title or description of the instrument, document or proceeding <span class="hint">Sec. 2(a)(4)</span></label>
+      <div class="inp"><input type="text" id="title" autocomplete="off" placeholder="Deed of Absolute Sale of a parcel of land, TCT No. …"></div>
+    </div>
+
+    <h3 class="sub">Parties <span class="basis">Secs. 2(a)(5), 2(a)(6), 2(a)(7) · Rule VI, Sec. 3</span></h3>
+    <p class="hint">A principal needs a name, an address and a basis of identity. A credible witness to identity needs a name and an address. Rule VI, Sec. 3 wants the register itself signed, or a thumb or other mark affixed, by each of them.</p>
+    <div id="parties"></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="add-principal">Add a principal</button>
+      <button class="btn ghost" type="button" id="add-credible">Add a credible witness</button>
+      <button class="btn ghost" type="button" id="add-witness">Add a witness to the act</button>
+    </div>
+
+    <h3 class="sub">Fees <span class="basis">Sec. 2(a)(8) · Rule V</span></h3>
+    <p class="hint">The fee charged, and the travel fee if any. Rule V, Sec. 1 lets the fee be waived in whole or in part, so nought is a real answer and is recorded as one. The Rules set out no schedule of amounts — enter your own ceilings under <strong>Notary &amp; settings</strong> if you want the tool to check against them.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="fee">Notarial fee</label>
+        <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="fee" inputmode="decimal" autocomplete="off" value="0.00"></div>
+      </div>
+      <div class="field">
+        <label for="travel-fee">Travel fee and expenses <span class="hint">Rule V, Sec. 2 — as agreed with the principal</span></label>
+        <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="travel-fee" inputmode="decimal" autocomplete="off" value="0.00"></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Where it was performed <span class="basis">Sec. 2(a)(9) · Rule IV, Sec. 2(a)</span></h3>
+    <label class="check"><input type="checkbox" id="outside"> This act was performed away from my regular place of work or business</label>
+    <div class="field" id="performed-field" hidden>
+      <label for="performed-at">Address where the notarization was performed</label>
+      <div class="inp"><input type="text" id="performed-at" autocomplete="off"></div>
+    </div>
+
+    <div class="field">
+      <label for="remarks">Any other circumstance of significance or relevance <span class="hint">Sec. 2(a)(10) — and for a protest, the full record of the proceedings</span></label>
+      <textarea id="remarks" rows="3"></textarea>
+    </div>
+
+    <div class="field" id="reasons-field" hidden>
+      <label for="reasons">Reasons and circumstances <span class="hint">Rule VI, Sec. 2(b) — required on a refusal to perform the act</span></label>
+      <textarea id="reasons" rows="3"></textarea>
+    </div>
+
+    <div id="check-out"></div>
+
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="check">Check against Rule VI</button>
+      <button class="btn primary" type="button" id="record">Record this entry</button>
+      <button class="btn ghost" type="button" id="clear-form">Clear the form</button>
+    </div>
+    <p class="note">This tool is a record-keeping aid for your own register. It is not legal advice, it files nothing, and it does not replace the permanently bound book Rule VI, Sec. 1(b) requires.</p>
+  </section>
+
+  <!-- ───────── the register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>The register, in the order it was written</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="register-book">Book</label>
+        <select id="register-book"></select>
+      </div>
+      <div class="field">
+        <label>Export <span class="hint">the whole book, as a spreadsheet</span></label>
+        <div class="btnrow tight">
+          <a class="btn ghost" id="export-book" href="/api/register.csv" download>Download CSV</a>
+        </div>
+      </div>
+    </div>
+    <div id="register-list"></div>
+    <p class="note">Nothing on this screen can be edited or deleted. Rule VI, Sec. 1(a) requires a chronological register in a permanently bound book; a correction is a new entry under <strong>Correct an entry</strong>, and the original stays exactly as it was written.</p>
+  </section>
+
+  <!-- ───────── register pages ───────── -->
+  <section class="card panel" id="panel-pages" hidden>
+    <h2>Register pages, as they read</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="pages-book">Book</label>
+        <select id="pages-book"></select>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <div class="btnrow tight">
+          <button class="btn ghost" type="button" id="print-pages">Print these pages</button>
+        </div>
+      </div>
+    </div>
+    <div id="pages-out"></div>
+  </section>
+
+  <!-- ───────── weekly & monthly ───────── -->
+  <section class="card panel" id="panel-returns" hidden>
+    <h2>The weekly certification <span class="basis">Rule VI, Sec. 2(g)</span></h2>
+    <div class="field">
+      <label for="week-day">Any day in the week <span class="hint">weeks run Monday to Sunday in this tool; the Rules do not say which day a week starts on</span></label>
+      <div class="inp"><input type="date" id="week-day"></div>
+    </div>
+    <div id="weekly-out"></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="certify">Certify this week in the register</button>
+    </div>
+
+    <h2 class="spaced">The monthly copies for the Clerk of Court <span class="basis">Rule VI, Sec. 2(h)</span></h2>
+    <div class="row2">
+      <div class="field">
+        <label for="report-month">Month</label>
+        <div class="inp"><input type="month" id="report-month"></div>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <div class="btnrow tight">
+          <a class="btn ghost" id="export-month" href="/api/register.csv" download>Download the month as CSV</a>
+          <button class="btn ghost" type="button" id="print-report">Print the return</button>
+        </div>
+      </div>
+    </div>
+    <div id="monthly-out"></div>
+    <h3 class="sub">Record that this month was forwarded</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="filed-on">Date forwarded</label>
+        <div class="inp"><input type="date" id="filed-on"></div>
+      </div>
+      <div class="field">
+        <label for="filed-note">How <span class="hint">hand-carried, registered mail, receipt number…</span></label>
+        <div class="inp"><input type="text" id="filed-note" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="mark-filed">Mark this month forwarded</button>
+      <button class="btn ghost" type="button" id="unmark-filed">Remove that note</button>
+    </div>
+    <p class="note">This is the tool's own bookkeeping about your covering letter, not part of the statutory register, which is why it is the one thing here that can be taken back. The tool forwards nothing: it is connected to no court.</p>
+  </section>
+
+  <!-- ───────── inspection ───────── -->
+  <section class="card panel" id="panel-inspection" hidden>
+    <h2>A request to inspect or copy the register <span class="basis">Rule VI, Sec. 4</span></h2>
+    <p class="hint">Rule VI, Sec. 4(a): in your presence, any person may inspect an entry during regular business hours, provided they are personally known to you or proven through competent evidence of identity, they sign and affix a thumb or other mark in the register in a separate dated entry, <strong>they specify the month, the year, the type of instrument and the name of the principal</strong>, and they are shown <strong>only</strong> the entries they specified. Sec. 4(c): if you have reasonable ground to believe the request is made with criminal intent or a wrongful motive, you deny access.</p>
+
+    <h3 class="sub">What they specified</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="spec-year">Year</label>
+        <div class="inp"><input type="number" id="spec-year" min="1900" max="2200" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="spec-month">Month</label>
+        <select id="spec-month"></select>
+      </div>
+      <div class="field">
+        <label for="spec-act">Type of instrument</label>
+        <select id="spec-act"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="spec-principal">Name of the principal</label>
+      <div class="inp"><input type="text" id="spec-principal" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="do-inspect">Show only those entries</button>
+    </div>
+    <div id="inspect-out"></div>
+
+    <h3 class="sub">The separate dated entry</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="inspector-name">Name of the person inspecting</label>
+        <div class="inp"><input type="text" id="inspector-name" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="inspector-address">Address</label>
+        <div class="inp"><input type="text" id="inspector-address" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="inspector-evidence">How they were identified <span class="hint">Sec. 4(a)(1)</span></label>
+        <select id="inspector-evidence"></select>
+      </div>
+      <div class="field">
+        <label for="inspector-mark">Signed the register <span class="hint">Sec. 4(a)(2)</span></label>
+        <select id="inspector-mark"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="inspector-reasons">If access was denied, the ground <span class="hint">Sec. 4(c)</span></label>
+      <textarea id="inspector-reasons" rows="2"></textarea>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="record-inspection">Record: access allowed</button>
+      <button class="btn ghost" type="button" id="record-denial">Record: access denied</button>
+    </div>
+  </section>
+
+  <!-- ───────── correct an entry ───────── -->
+  <section class="card panel" id="panel-correct" hidden>
+    <h2>Correct an entry</h2>
+    <p class="hint">The 2004 Rules prescribe no correction procedure, so this tool uses the only one a bound book allows: a <strong>new entry</strong>, with its own date, its own author and its own reason, which names the original and leaves it readable exactly as it was written. Nothing is erased, nothing is back-dated, and the original keeps its page, line and document number.</p>
+    <div class="field">
+      <label for="correct-target">The entry being corrected</label>
+      <select id="correct-target"></select>
+    </div>
+    <div id="correct-preview"></div>
+    <div class="field">
+      <label for="correct-reasons">What was wrong, and why it is being corrected</label>
+      <textarea id="correct-reasons" rows="3"></textarea>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="correct-title">Corrected title or description <span class="hint">leave blank to keep the original wording</span></label>
+        <div class="inp"><input type="text" id="correct-title" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="correct-by">Entered by</label>
+        <div class="inp"><input type="text" id="correct-by" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="do-correct">Record a correction</button>
+      <button class="btn ghost" type="button" id="do-cancel">Record that the act was cancelled</button>
+    </div>
+    <p class="note">Cancelling records that the act did not take effect — an instrument never released, a line written against the wrong document. The original entry stays in the register and in the monthly copies, marked as cancelled, because the line was written and a bound book cannot unwrite it.</p>
+  </section>
+
+  <!-- ───────── notary & settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>The notary and the commission</h2>
+    <p class="hint">What goes on the header page of the book and in the block at the foot of your covering letter. Nothing here is checked against anything: this tool is connected to no court and cannot tell whether a commission is live.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="notary-name">Name</label>
+        <div class="inp"><input type="text" id="notary-name" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="roll-number">Roll of Attorneys No. <span class="hint">Rule III, Sec. 1</span></label>
+        <div class="inp"><input type="text" id="roll-number" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="ibp-chapter">IBP chapter and number</label>
+        <div class="inp"><input type="text" id="ibp-chapter" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="commission-number">Notarial commission no.</label>
+        <div class="inp"><input type="text" id="commission-number" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="court">Commissioning court</label>
+        <div class="inp"><input type="text" id="court" autocomplete="off" placeholder="Regional Trial Court of …"></div>
+      </div>
+      <div class="field">
+        <label for="territory">Territorial jurisdiction <span class="hint">Rule III, Sec. 11</span></label>
+        <div class="inp"><input type="text" id="territory" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="issued-on">Commission issued on</label>
+        <div class="inp"><input type="date" id="issued-on"></div>
+      </div>
+      <div class="field">
+        <label for="expires-on">Commission expires on <span class="hint">leave blank and the tool computes it from Rule III, Sec. 11</span></label>
+        <div class="inp"><input type="date" id="expires-on"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="regular-place">Regular place of work or business <span class="hint">Rule II, Sec. 11</span></label>
+        <div class="inp"><input type="text" id="regular-place" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="clerk">Clerk of Court the copies go to <span class="hint">Rule VI, Sec. 2(h)</span></label>
+        <div class="inp"><input type="text" id="clerk" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="book">Current book no. <span class="hint">goes into the "Book No." on every instrument; changing it starts a new book</span></label>
+        <div class="inp"><input type="text" id="book" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="surrendered-on">Register and seal surrendered on <span class="hint">Rule VI, Sec. 5(b) — within ten days of revocation or expiry</span></label>
+        <div class="inp"><input type="date" id="surrendered-on"></div>
+      </div>
+    </div>
+
+    <h2 class="spaced">Periods, deadlines and fee ceilings <span class="basis">check current rules</span></h2>
+    <p class="hint">Every figure the tool does arithmetic with. The ones taken from the text of the 2004 Rules are marked with the rule they come from — they are still editable, because the Rules have been amended before and an Executive Judge may require something different. <strong>No fee amount is shipped with this tool</strong>: Rule V, Sec. 1 refers to the maximum fee prescribed by the Supreme Court and sets out no schedule, so the ceilings start empty and you enter the schedule that applies to you.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="per-page">Ruled lines on one page of your book <span class="hint">count them; not a figure from the Rules, and it decides every page number the tool prints</span></label>
+        <div class="inp"><input type="number" id="per-page" min="1" max="200" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="due-day">Monthly copies due by day <span class="hint">Rule VI, Sec. 2(h) says the tenth</span></label>
+        <div class="inp"><input type="number" id="due-day" min="1" max="28" step="1"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="term-years">Commission term, years <span class="hint">Rule III, Sec. 11 says two, from 1 January of the commissioning year</span></label>
+        <div class="inp"><input type="number" id="term-years" min="1" max="20" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="renewal-days">Renewal window, days before expiry <span class="hint">Rule III, Sec. 13 says forty-five</span></label>
+        <div class="inp"><input type="number" id="renewal-days" min="0" max="730" step="1"></div>
+      </div>
+    </div>
+    <h3 class="sub">Maximum fee per act, if your schedule sets one <span class="basis">check current rules</span></h3>
+    <div id="ceilings"></div>
+    <div class="field">
+      <label for="travel-ceiling">Maximum travel fee <span class="hint">Rule V, Sec. 2 makes this a matter of agreement, so there is usually nothing to enter</span></label>
+      <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="travel-ceiling" inputmode="decimal" autocomplete="off"></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="save-settings">Save</button>
+    </div>
+
+    <h3 class="sub">Where your register is kept</h3>
+    <p class="hint" id="store-note"></p>
+    <p class="note">Rule VI, Sec. 1(a) makes you responsible for keeping, maintaining, <strong>protecting</strong> and providing for lawful inspection of the register, and Sec. 5(a) treats its loss, theft, destruction or damage as something to be reported to a law-enforcement agency and then to the Executive Judge within ten days. Back up that one file somewhere you control, and keep the bound book safe.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed · offline</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/notarial-register-ph-2004-rules/">About this tool</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

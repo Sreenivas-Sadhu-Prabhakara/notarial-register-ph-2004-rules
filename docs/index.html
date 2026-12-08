@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Notarial Register · 2004 Rules on Notarial Practice (Philippines) · Open MSME</title>
+<meta name="description" content="A free, offline, single-binary notarial register for Philippine notaries public: every field Rule VI, Sec. 2 of the 2004 Rules on Notarial Practice requires, the Doc. No. / Page No. / Book No. reference for the instrument, the weekly certification under Sec. 2(g), and the monthly certified copies for the Clerk of Court under Sec. 2(h). Append-only, with corrections as new attributed entries.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Notarial Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Professional services · Philippines</p>
+    <h1>The notarial register, kept as Rule VI asks for it</h1>
+    <p class="lede">A free, offline tool for Philippine notaries public. Every field Rule VI, Sec. 2 requires, the <code>Doc. No. / Page No. / Book No. / Series of ____</code> reference for the instrument itself, the weekly certification, and the monthly certified copies for the Clerk of Court. Entries are append-only: a mistake is corrected by a new, dated, attributed entry that leaves the original readable.</p>
+    <div class="who">
+      <span class="pill">Notaries public and their secretaries</span>
+      <span class="pill reg">2004 Rules on Notarial Practice · A.M. No. 02-8-13-SC</span>
+      <span class="pill">One binary, your own machine, no network</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <div class="note">
+      <p><strong>This is a record-keeping aid for your own register. It is not legal advice.</strong> It files nothing, it is connected to no court, and it does not replace the permanently bound book with numbered pages that Rule VI, Sec. 1(b) requires. You remain responsible for keeping, maintaining, protecting and producing that register. Check every provision named here against the current text of the Rules, and against your Executive Judge's own standing orders, before you rely on it.</p>
+    </div>
+
+    <h2>What it does</h2>
+
+    <p>A notarial register is not a list of jobs done. It is a statutory record kept in a bound book, whose value rests on the order the lines were written in and on nobody having gone back into it. That is the thing this tool is built around, and it is why it behaves differently from an ordinary database application.</p>
+
+    <p><strong>It records every field Rule VI, Sec. 2(a) asks for, and refuses an entry that is missing one</strong> — naming the sub-paragraph it fails, so you can check the tool rather than trust it. The entry and page number, the date <em>and time of day</em>, the type of act, the title or description of the instrument, the name and address of each principal, the competent evidence of identity, the name and address of each credible witness, the fee charged, the address where it was performed if that was not your regular place of work, and anything else you deem significant.</p>
+
+    <p><strong>It works out the reference that goes on the instrument.</strong> <code>Doc. No. 143; Page No. 29; Book No. III; Series of 2026.</code> Computed from where the line actually lands in your book, shown before you write it and again after, ready to copy onto the document. Rule VI, Sec. 2(e).</p>
+
+    <p><strong>It is append-only, and there are no exceptions.</strong> There is no route in the API and no button in the interface that deletes or rewrites an entry. A mistake is corrected by a <em>new</em> entry, carrying its own date, its own author and its own reason, which names the original and leaves it readable exactly as it was written. A cancelled act stays in the register and in the monthly copies, struck through, with its reason beside it. A bound book cannot be unbound and a line cannot be unwritten; a tool standing in for one has no business pretending otherwise.</p>
+
+    <p><strong>It will not let a line be back-dated.</strong> An act dated in the future is refused outright. If the machine's clock has gone backwards between two entries, the register holds the later time and flags the discrepancy on the entry — rather than appearing to have been written out of order, which is the one thing a chronological register must never do.</p>
+
+    <p><strong>It knows the conditional identity rules</strong>, which are where a register entry usually goes wrong. Competent evidence of identity is only required where the signatory is not personally known to you. A document-based identity needs the document and its number recorded, and the tool cautions where the document expired before the act, because Rule II, Sec. 12(a) calls for a <em>current</em> one. A one- or two-credible-witness identity needs those witnesses named <strong>and addressed</strong> on the entry, which is Rule VI, Sec. 2(a)(7), and the tool counts them.</p>
+
+    <p><strong>It certifies the week.</strong> Rule VI, Sec. 2(g) wants a certification at the end of each week of the number of acts, or a certificate showing there were none. The tool counts them from the register itself — never from a number you type — and writes the certification as its own entry. If an act turns up later belonging to a week already certified, it says the certification is out of step and leaves you to append a correction. It does not quietly rewrite it.</p>
+
+    <p><strong>It draws the monthly return.</strong> Rule VI, Sec. 2(h): within the first ten days of the following month, a certified copy of the month's entries and a duplicate original copy of any instrument acknowledged before you go to the Clerk of Court. The tool gives you the month's entries as the copy will read, the covering certification in words ready to print and sign, the due date and the overdue count — and a <em>list of the acknowledgments</em> in the month, because the duplicate originals are owed for exactly those and this tool holds no documents. A month with no entries gets the statement to that effect that the rule asks for in place of the copies.</p>
+
+    <p><strong>It handles a request to inspect, the way Rule VI, Sec. 4 describes it.</strong> The person specifies the month, the year, the type of instrument and the name of the principal; the tool shows <em>only</em> those entries. An empty specification returns nothing, which is not the same thing as returning everything. The inspection itself — allowed, or refused and on what ground — is written as the separate, dated entry the rule requires, with the person's signature or thumbmark recorded.</p>
+
+    <p><strong>It watches the commission.</strong> Rule III, Sec. 11 gives a term of two years commencing the first day of January of the year the commissioning is made, so a commission issued in September still runs out on 31 December of the following year — and the tool computes it that way rather than giving you two years from the date on the paper. The forty-five-day renewal window of Sec. 13 and the ten-day surrender deadline of Rule VI, Sec. 5(b) are both announced, and any act dated outside the term is flagged on the entry.</p>
+
+    <h2>Who it's for</h2>
+    <p>Notaries public in the Philippines, and the secretaries who keep the register under their direction. Solo practitioners and small firms — the ones without a practice-management system, where the person who notarises is also the person who writes the line, counts the week and carries the envelope to the Office of the Clerk of Court.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Every provision below is from the <strong>2004 Rules on Notarial Practice (A.M. No. 02-8-13-SC)</strong>.</p>
+
+    <h3>Rule VI, Sec. 2(a) — what goes in an entry</h3>
+    <p>Ten things, and the tool enforces them as ten things: the entry number and page number (1); the date and <strong>time of day</strong> (2); the type of notarial act (3); the title or description of the instrument, document or proceeding (4); the name and address of <em>each</em> principal (5); the competent evidence of identity where the signatory is not personally known to the notary (6); the name and address of <em>each</em> credible witness swearing to or affirming identity (7); the fee charged (8); the address where the notarization was performed if it was not the notary's regular place of work or business (9); and any other circumstance the notary deems of significance or relevance (10).</p>
+
+    <h3>Rule VI, Secs. 2(b) and 4 — what else goes in the register</h3>
+    <p>A refusal to perform a notarial act is recorded, with its reasons and circumstances. So is a request to inspect: in your presence, during regular business hours, by somebody personally known to you or proven through competent evidence of identity, who affixes a signature and a thumb or other mark in the register in a separate dated entry, specifies what they want to see, and is shown only that. Sec. 4(c) is the other side of it — where you have reasonable ground to believe a request is made with criminal intent or a wrongful motive, you deny access, and that denial is itself an entry here.</p>
+
+    <h3>Rule VI, Sec. 2(e) — the number on the instrument, and no blank lines</h3>
+    <p>The instrument carries a number corresponding to the one in the register, and states the page the entry is recorded on. No blank line is left between entries. The tool computes both, and the unused ruled lines on a printed page only ever appear at the end of the last one.</p>
+
+    <h3>Rule VI, Secs. 2(g) and 2(h) — the week and the month</h3>
+    <p>At the end of each week, certify in the register the number of instruments or documents executed, sworn to, acknowledged or protested; or if none, the certificate shows that fact. Within the first ten days of the following month, forward to the Clerk of Court a certified copy of that month's entries and a duplicate original copy of any instrument acknowledged before you — or, if there is no entry to certify, a statement to that effect in lieu of the copies.</p>
+
+    <h3>Rule VI, Secs. 1 and 5 — keeping it, and losing it</h3>
+    <p>A chronological official register in a permanently bound book with numbered pages, kept, maintained, <strong>protected</strong> and available for lawful inspection. Where it is stolen, lost, destroyed, damaged or otherwise rendered unusable or illegible, you inform the appropriate law-enforcement agency and then notify the Executive Judge within ten days, with a copy or the number of the police report. On revocation or expiry of the commission, the register and seal are delivered to the Executive Judge within ten days. The tool states these duties and computes the dates; discharging them is yours.</p>
+
+    <h3>Rule II, Sec. 12 — competent evidence of identity</h3>
+    <p>Either at least one <strong>current</strong> identification document issued by an official agency bearing the <strong>photograph and signature</strong> of the individual; or the oath or affirmation of <strong>one</strong> credible witness not privy to the instrument, who is personally known to the notary and personally knows the individual; or of <strong>two</strong> credible witnesses, neither privy to the instrument, each of whom personally knows the individual and shows the notary documentary identification. The tool enforces what each basis then requires of the entry.</p>
+
+    <h3>Rule III, Secs. 11 and 13 — the commission</h3>
+    <p>Notarial acts may be performed anywhere within the territorial jurisdiction of the commissioning court for a period of two years commencing the first day of January of the year the commissioning is made, unless earlier revoked or resigned. A renewal may be applied for in writing to the Executive Judge within forty-five days before expiry.</p>
+
+    <h3>Rule IV and Rule V — the acts, and the fees</h3>
+    <p>A notary public is empowered to perform acknowledgments, oaths and affirmations, jurats, signature witnessings, copy certifications and any other act authorised by the Rules; and shall not perform a notarial act outside the regular place of work or business except in the cases the Rules allow, nor where the signatory is not personally present, personally known or identified through competent evidence of identity. For the fee, Rule V, Sec. 1 provides that a notary may charge the maximum fee <em>prescribed by the Supreme Court</em>, unless it is waived in whole or in part, and Sec. 2 allows travel fees and expenses separately, in an amount agreed with the principal.</p>
+
+    <h2>Install and run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o notarial-register-ph-2004-rules .
+./notarial-register-ph-2004-rules
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port, data file, or number of backups
+./notarial-register-ph-2004-rules -addr 127.0.0.1:8137 -data ~/notarial-register.json -backups 10
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>A worked example</h2>
+    <p>You have set your commission (issued 5 January 2026, Quezon City), your book number (<code>I</code>) and the ruled lines on a page of that book (20). The register is empty.</p>
+    <ol class="steps">
+      <li><strong>You notarise a deed of absolute sale at 10:30 on 4 May 2026.</strong> Maria Dela Cruz appears, identified by her Philippine passport, and signs the register. You record the act and charge ₱200. The tool answers: <code>Doc. No. 1; Page No. 1; Book No. I; Series of 2026.</code> — which is what you write on the deed.</li>
+      <li><strong>You forget to record whether she signed the register.</strong> The entry is still written — Rule VI, Sec. 3 is about the paper book, and the tool is not entitled to refuse the line over it — but the caution is stored with the entry and the register shows it the next time you open it.</li>
+      <li><strong>You notarise four more acts that week.</strong> The twenty-first line turns the page; the tool knows, and the twenty-first act's reference reads <code>Page No. 2</code>.</li>
+      <li><strong>Sunday comes.</strong> Under <em>Weekly &amp; monthly</em>, the week of 4–10 May shows five acts and has not been certified. You certify it; the certification is written as its own entry, stating five, counted from the register rather than from anything you typed.</li>
+      <li><strong>On Tuesday you notice the title number on the deed was mistyped.</strong> Under <em>Correct an entry</em> you pick Doc. No. 1, say what was wrong, and give the corrected description. A new line is written, dated Tuesday, attributed to you. <strong>Doc. No. 1 is unchanged</strong> — it still reads as it was written on 4 May, now with a note beside it pointing at the correction, and the correction points back at it.</li>
+      <li><strong>A sixth act turns up for that week, recorded late.</strong> The weekly screen now says the certification states five and the register holds six, and tells you to append a correction. It does not change the certification.</li>
+      <li><strong>Early June.</strong> The monthly screen shows the return for May 2026, due on 10 June: the entries as the certified copy will read, the covering certification in words with your name, roll number and commission block, and a list of the acknowledgments in the month — the ones for which a duplicate original copy of the instrument has to go in the same envelope. You print it, sign it, attach the copies, and note the date it was hand-carried.</li>
+      <li><strong>In July somebody asks to see an entry.</strong> Under <em>Inspection</em> they specify May 2026, an acknowledgment, principal Maria Dela Cruz. The tool shows that one entry and no other. You record the inspection as the separate dated entry Sec. 4(a) requires, with their name, address, how they were identified and the fact that they affixed a thumbmark.</li>
+    </ol>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Append-only, with no back door</h3>
+        <p>No route in the API and no button in the interface deletes or rewrites an entry. The write side is: append, correct, certify, record an inspection, change your own settings. That is all of it.</p>
+      </div>
+      <div class="feat">
+        <h3>Corrections that keep the original</h3>
+        <p>A new, dated, attributed entry naming what it corrects. The original line keeps its page, its line and its document number, and stays readable in the register and in the monthly copies.</p>
+      </div>
+      <div class="feat">
+        <h3>No back-dating</h3>
+        <p>An act dated in the future is refused. A clock that has gone backwards cannot make the register go backwards: the later time is held and the discrepancy is flagged on the entry.</p>
+      </div>
+      <div class="feat">
+        <h3>The reference for the instrument</h3>
+        <p>Doc. No., Page No., Book No. and Series, computed from where the line lands in your book and shown before you write it — so it goes on the document correctly the first time.</p>
+      </div>
+      <div class="feat">
+        <h3>The conditional identity rules</h3>
+        <p>Personally known needs nothing further; a document needs its number; one or two credible witnesses need to be named and addressed on the entry. The tool counts them and says which rule it is applying.</p>
+      </div>
+      <div class="feat">
+        <h3>The weekly certificate, counted</h3>
+        <p>From the register, never from a typed number, with a nil certificate where there were no acts and an honest mismatch warning where a late entry has overtaken a certification.</p>
+      </div>
+      <div class="feat">
+        <h3>The monthly return, written out</h3>
+        <p>The entries, the covering certification in words ready to sign, the due date, the overdue count, and the list of acknowledgments owing a duplicate original.</p>
+      </div>
+      <div class="feat">
+        <h3>Inspection as Sec. 4 describes it</h3>
+        <p>Specify the month, year, type and principal; see only those; record the separate dated entry — or the denial and its ground.</p>
+      </div>
+      <div class="feat">
+        <h3>Printable register pages</h3>
+        <p>Laid out the way a page of the bound book reads, with the unused ruled lines shown at the end, because Sec. 2(e) forbids a gap between entries.</p>
+      </div>
+      <div class="feat">
+        <h3>Money in whole centavos</h3>
+        <p>Every fee is an integer number of centavos, added up exactly. No fee in this tool ever passes through a binary floating-point number.</p>
+      </div>
+      <div class="feat">
+        <h3>Offline, and backed up</h3>
+        <p>One JSON file with owner-only permissions, written atomically, with the previous few copies kept beside it. No account, no telemetry, no outbound call of any kind.</p>
+      </div>
+      <div class="feat">
+        <h3>Exports, and refuses to import</h3>
+        <p>The register goes out as CSV. Nothing comes in: a bulk write of entries with dates somebody else chose is exactly what a chronological register must not allow.</p>
+      </div>
+    </div>
+
+    <h2>Where we stopped short, deliberately</h2>
+
+    <p>Every period and threshold this tool does arithmetic with is a named constant in one file — <code>internal/register/params.go</code> — carrying the provision it comes from, editable inside the tool, and labelled <em>check current rules</em>.</p>
+
+    <details class="assumptions">
+      <summary>Every figure, and what it rests on</summary>
+      <p><strong>There is no fee amount anywhere in this tool, and that is deliberate.</strong> Rule V, Sec. 1 provides that a notary public may charge the maximum fee <em>prescribed by the Supreme Court</em> for a notarial act, unless the fee is waived in whole or in part. The Rules themselves set out no schedule of amounts, and the schedule that binds a particular notary is the one in force for their commissioning court. Shipping a peso figure would mean inventing one. Every fee ceiling starts empty, the tool says nothing about an amount until you enter the schedule that applies to you, and travel fees — a matter of agreement under Rule V, Sec. 2 — usually have nothing to enter at all.</p>
+      <p><strong>No list of acceptable identification documents is asserted.</strong> Rule II, Sec. 12(a), as amended, requires at least one <em>current</em> identification document issued by an <em>official agency</em> bearing the <em>photograph and signature</em> of the individual, and then gives examples. The documents offered in the form are a convenience for typing — not that enumeration, and not offered as a complete or current one, because the cards in circulation have changed since the amendment was made and several named in it no longer issue. The test is the one in the rule itself, and the form always lets you type a document the list does not name.</p>
+      <p><strong>How many ruled lines a page holds is not in the Rules.</strong> Rule VI, Sec. 1(b) requires a permanently bound book with numbered pages and says nothing about its ruling; the printed books differ. The tool ships twenty as a starting value, tells you to count your own, and <strong>locks the figure once entries exist</strong>, because changing it would renumber pages that are already written on somebody's instruments.</p>
+      <p><strong>The entry number and the document number are kept apart.</strong> Sec. 2(a)(1) wants the entry number and the page number; Sec. 2(e) wants the instrument to carry a number corresponding to the register. This tool counts the line's position in the book — which every kind of entry occupies, including an inspection record and a weekly certification — separately from the <em>document number</em>, which counts notarial acts only, because only an instrument carries one. Where a notary numbers every ruled line the two coincide, and the tool shows both so the difference is never hidden.</p>
+      <p><strong>Weeks run Monday to Sunday.</strong> Sec. 2(g) says "at the end of each week" and does not say which day a week starts on. The tool uses the ISO week, says so in the interface, and will answer for the week containing any day you give it — so a notary who certifies on a Saturday still gets a correct count.</p>
+      <p><strong>Document numbers restart with each book, not each year.</strong> The Rules do not say. "Book No." and "Series of ____" exist together precisely to disambiguate a repeated document number, and this tool numbers within the book, restarting pages and document numbers whenever you change the book number. If your own practice runs the numbering differently, the tool shows you the next number before every entry so the difference is visible.</p>
+      <p><strong>The correction procedure is this tool's own.</strong> The 2004 Rules prescribe none. What is shipped is the only one a bound book allows: a new, dated, attributed entry that leaves the original readable. It is labelled in the interface as the tool's convention and not as a rule.</p>
+      <p><strong>Every period from the Rules is still editable.</strong> The ten days of Sec. 2(h), the ten days of Sec. 5, the forty-five days of Rule III, Sec. 13 and the two-year term of Rule III, Sec. 11 are all parameters. They ship at the figure the Rules state, each carrying its citation — but the Rules have been amended before and will be again, and an Executive Judge may require something different in a given judicial region.</p>
+      <p><strong>The tool cannot tell whether your commission is live.</strong> It does arithmetic on dates you typed in. It is connected to no court, no Office of the Clerk of Court and no Office of the Court Administrator. A revoked commission looks exactly like a current one to this tool.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This is a record-keeping aid, not legal advice and not a filing service.</strong> It does not replace the bound book Rule VI, Sec. 1(b) requires, it holds no instruments, it signs nothing, nobody can affix a thumbmark to it, and it submits nothing on your behalf. It knows only what you typed in: an act you did not record cannot appear in a weekly count or a monthly return, and a name typed wrongly stays wrong.</p>
+      <p><strong>The register is your responsibility.</strong> Rule VI, Sec. 1(a) makes you responsible for keeping, maintaining and <em>protecting</em> it and for providing for its lawful inspection; Sec. 5(a) treats its loss, theft, destruction or damage as something to report to a law-enforcement agency and then to the Executive Judge within ten days; Sec. 5(b) requires it and the seal to be delivered to the Executive Judge within ten days of revocation or expiry. Back up the data file somewhere you control, and keep the book itself safe. No tool discharges any of that.</p>
+      <p>Confirm every provision, period and requirement against the current text of the 2004 Rules on Notarial Practice and with the Office of the Clerk of Court of your commissioning court before you act on anything here.</p>
+    </div>
+
+    <h2>Source and licence</h2>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/notarial-register-ph-2004-rules
+cd notarial-register-ph-2004-rules
+go test ./...
+go run .</pre>
+    <p>MIT licensed. Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, open-source tools for micro and small businesses in India and the Philippines.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

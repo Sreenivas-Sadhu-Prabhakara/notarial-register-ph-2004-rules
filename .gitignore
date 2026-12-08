@@ -1,0 +1,19 @@
+# the built binary
+/notarial-register-ph-2004-rules
+/notarial-register-ph-2004-rules.exe
+
+# the notarial register itself — somebody's statutory record, never commit it
+*-data.json
+*-data.json.tmp-*
+notarial-register.csv
+monthly-report.csv
+
+# scratch space for local test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
