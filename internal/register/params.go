@@ -1,5 +1,7 @@
 package register
 
+import "time"
+
 // Every period, fee and threshold this tool uses lives in this file. Each one
 // is a named constant that is only a STARTING VALUE: it is copied into the
 // register's own Params the first time the tool runs, shown in the interface
@@ -38,6 +40,37 @@ package register
 // there is no entry to certify for the month, a statement to that effect is
 // forwarded in place of the copies.
 const MonthlyReportDueDay = 10
+
+// DigitalTransmittalFrom is 21 June 2025, the day the Supreme Court en banc
+// resolution of 4 March 2025 amending A.M. No. 02-8-13-SC took effect
+// (published 6 June 2025; circulated by OCA Circular No. 197-2025). From then:
+//   - Rule VI, Sec. 2(h): the duplicate originals are sent to the Clerk of Court
+//     by e-mail, only from the notary's e-mail address of record, as direct PDF
+//     attachments (no cloud links, ZIP or RAR), subject "Notary Report of [Name
+//     of Notary Public] for [Month and Year]", batches marked "(batch 1 of 3)",
+//     and a body stating the notary, the compliance period, the date and mode
+//     by which the certified copy of entries was sent, the number of documents
+//     and a numbered inventory. The deadline (first ten days) is unchanged.
+//   - Rule VI, Sec. 2(d): one complete, legible PDF per document, never split,
+//     named with the short title, the date of the notarial act and, where
+//     needed to tell files apart, short names of the parties.
+//   - Rule III, Sec. 15: the e-mail address of record is notified to the
+//     Executive Judge before or with the first digital submission; not a
+//     personal, nonprofessional account; failure is a ground to deny renewal.
+//   - Rule VI, Sec. 7: an electronic copy to each signatory, free, within five
+//     days, unless the signatory waives it.
+//
+// Sources: https://lawschooljournal.blogspot.com/2025/09/amendment-to-2004-rules-on-notarial.html
+// (text of OCA Circular 197-2025, read 29 Dec 2026);
+// https://www.aureadalaw.com/post/amendments-to-2004-rules-on-notarial-practicesupreme-court-en-banc-resolution-march-4-2025-a-m-no ;
+// https://newsbytes.ph/2025/06/12/sc-amends-notarial-rules-to-require-digital-reporting/ .
+// A return sent before this date follows the paper wording it was drawn on.
+var DigitalTransmittalFrom = NewDate(2025, time.June, 21)
+
+// SignatoryCopyDays is the five days of Rule VI, Sec. 7 as amended. The rule
+// counts them from completing the notarial act or from the deadline for the
+// Clerk of Court's copy; the tool shows the earlier, from the act.
+const SignatoryCopyDays = 5
 
 // MonthlyReportNoticeDays and MonthlyReportWarnDays are when this tool starts
 // nagging about a report that is not yet filed: at the turn of the month and

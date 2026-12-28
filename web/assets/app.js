@@ -240,6 +240,17 @@
     return field;
   }
 
+  // labelled ties a generated field's label to its control, so screen readers name it.
+  var fieldSeq = 0;
+  function labelled(field) {
+    var control = field.querySelector("input, select, textarea");
+    if (control) {
+      control.id = control.id || "gf-" + (++fieldSeq);
+      field.querySelector("label").htmlFor = control.id;
+    }
+    return field;
+  }
+
   function textField(labelText, value, onChange) {
     var field = fieldShell(labelText);
     var wrap = el("div", "inp");
@@ -250,7 +261,7 @@
     input.addEventListener("input", function () { onChange(input.value); });
     wrap.appendChild(input);
     field.appendChild(wrap);
-    return field;
+    return labelled(field);
   }
 
   function dateField(labelText, value, onChange) {
@@ -262,7 +273,7 @@
     input.addEventListener("input", function () { onChange(input.value); });
     wrap.appendChild(input);
     field.appendChild(wrap);
-    return field;
+    return labelled(field);
   }
 
   function selectField(labelText, items, value, onChange) {
@@ -272,7 +283,7 @@
     select.value = value || "";
     select.addEventListener("change", function () { onChange(select.value); });
     field.appendChild(select);
-    return field;
+    return labelled(field);
   }
 
   var datalistCount = 0;
@@ -297,7 +308,7 @@
     wrap.appendChild(input);
     wrap.appendChild(list);
     field.appendChild(wrap);
-    return field;
+    return labelled(field);
   }
 
   function drawParties() {
@@ -651,15 +662,25 @@
     host.appendChild(statement);
 
     if (report.needDuplicateOriginal && report.needDuplicateOriginal.length) {
-      host.appendChild(el("h3", "sub", "Also in the envelope: a duplicate original of each instrument acknowledged"));
-      var note = el("p", "hint", "Rule VI, Sec. 2(h) requires a duplicate original copy of any instrument ACKNOWLEDGED before you to go with the certified copies. This tool holds no documents, so it names them.");
-      host.appendChild(note);
+      var byEmail = report.transmittal === "email";
+      host.appendChild(el("h3", "sub", byEmail
+        ? "By e-mail: a PDF duplicate original of each instrument acknowledged"
+        : "Also in the envelope: a duplicate original of each instrument acknowledged"));
+      host.appendChild(el("p", "hint", byEmail
+        ? "Rule VI, Sec. 2(h) as amended (in force 21 June 2025): the duplicate originals go to the Clerk of Court by e-mail, as PDF attachments, from your e-mail address of record. Judged by " + report.transmittalOn + ", the date this return " + (report.filed ? "was forwarded" : "is drawn") + ". This tool holds no documents and sends nothing: it drafts the e-mail for you to check and send."
+        : "Rule VI, Sec. 2(h) requires a duplicate original copy of any instrument ACKNOWLEDGED before you to go with the certified copies. Before 21 June 2025 they went on paper. This tool holds no documents, so it names them."));
+      if (report.email) drawEmail(host, report.email);
+      var copies = {};
+      (report.copies || []).forEach(function (c) { copies[c.entryId] = c; });
       var list = el("table", "grid");
       var thead = el("thead"), headRow = el("tr");
-      ["Doc. No.", "Page", "Date", "Instrument", "Principal"].forEach(function (name) { headRow.appendChild(el("th", null, name)); });
+      var cols = ["Doc. No.", "Page", "Date", "Instrument", "Principal"];
+      if (report.email) cols.push("PDF file name");
+      if ((report.copies || []).length) cols.push("Copy to signatories (Rule VI, Sec. 7)");
+      cols.forEach(function (name) { headRow.appendChild(el("th", null, name)); });
       thead.appendChild(headRow); list.appendChild(thead);
       var body = el("tbody");
-      report.needDuplicateOriginal.forEach(function (entry) {
+      report.needDuplicateOriginal.forEach(function (entry, i) {
         var row = el("tr");
         row.appendChild(el("td", "num", entry.docNumber));
         row.appendChild(el("td", "num", entry.page));
@@ -667,10 +688,13 @@
         row.appendChild(el("td", null, entry.title));
         row.appendChild(el("td", null, (entry.parties || []).filter(function (p) { return p.role === "principal"; })
           .map(function (p) { return p.name; }).join("; ")));
+        if (report.email) row.appendChild(el("td", "mono", report.email.files[i]));
+        if ((report.copies || []).length) row.appendChild(copyCell(copies[entry.id]));
         body.appendChild(row);
       });
       list.appendChild(body);
       var wrap = el("div", "tablewrap");
+      wrap.tabIndex = 0;
       wrap.appendChild(list);
       host.appendChild(wrap);
     }
@@ -722,6 +746,45 @@
     } else {
       report.entries.forEach(function (view) { host.appendChild(entryLine(view)); });
     }
+  }
+
+  function drawEmail(host, pack) {
+    (pack.cautions || []).forEach(function (c) { host.appendChild(el("p", "verdict amber", c)); });
+    var draft = el("pre", "statement");
+    draft.tabIndex = 0;
+    draft.textContent = "From: " + (pack.from || "[your e-mail address of record]") + "\nSubject: " + pack.subject + "\n\n" + pack.body;
+    host.appendChild(draft);
+    var ul = el("ul", "hint");
+    pack.checklist.forEach(function (item) { ul.appendChild(el("li", null, item)); });
+    host.appendChild(ul);
+    host.appendChild(el("span", "b", pack.basis));
+  }
+
+  // copyCell shows where one acknowledgment stands on the signatories' copy, with the two ways to record it.
+  function copyCell(c) {
+    var cell = el("td");
+    if (!c) { cell.appendChild(document.createTextNode("not owed (act before 21 June 2025)")); return cell; }
+    var text = c.waived ? "waived" : (c.sentOn ? "sent " + c.sentOn : (c.overdue ? "OVERDUE, was due " : "due by ") + c.dueOn);
+    cell.appendChild(el("span", c.overdue ? "late" : null, text));
+    var date = el("input");
+    date.type = "date"; date.setAttribute("aria-label", "Date the copy was sent, document " + c.docNumber);
+    var sent = el("button", "btn ghost small", "Sent");
+    sent.type = "button";
+    sent.addEventListener("click", function () { recordCopy(c.entryId, date.value, false); });
+    var waived = el("button", "btn ghost small", "Waived");
+    waived.type = "button";
+    waived.addEventListener("click", function () { recordCopy(c.entryId, "", true); });
+    var line = el("div", "copyrow");
+    line.appendChild(date); line.appendChild(sent); line.appendChild(waived);
+    cell.appendChild(line);
+    return cell;
+  }
+
+  function recordCopy(entryId, sentOn, waived) {
+    if (!waived && !sentOn) { flash("Enter the date the copy was sent.", "bad"); return; }
+    api("POST", "/api/signatory-copy", { entryId: entryId, sentOn: sentOn, waived: waived, note: "" })
+      .then(function () { flash(waived ? "Recorded as waived." : "Recorded the copy to signatories.", "ok"); loadMonthly(); })
+      .catch(fail);
   }
 
   function markFiled() {
@@ -863,6 +926,8 @@
     byId("court").value = c.court || "";
     byId("territory").value = c.territory || "";
     byId("clerk").value = c.clerkOfCourt || "";
+    byId("email-record").value = c.emailOfRecord || "";
+    byId("email-notified").value = c.emailNotifiedOn || "";
     byId("regular-place").value = c.regularPlace || "";
     byId("issued-on").value = c.issuedOn || "";
     byId("expires-on").value = c.expiresOn || "";
@@ -916,6 +981,8 @@
         court: byId("court").value,
         territory: byId("territory").value,
         clerkOfCourt: byId("clerk").value,
+        emailOfRecord: byId("email-record").value,
+        emailNotifiedOn: byId("email-notified").value,
         regularPlace: byId("regular-place").value,
         issuedOn: byId("issued-on").value,
         expiresOn: byId("expires-on").value,

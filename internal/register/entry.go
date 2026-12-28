@@ -538,7 +538,7 @@ func (e Entry) checkAct(p Params, c Commission, now Stamp) []Problem {
 	// the one error in this whole tool that cannot be fixed afterwards, so it
 	// is raised loudly — but it is a caution and not a blocker, because the
 	// register still has to record an act that was in fact performed.
-	add(c.CheckAct(e.ActAt.Date)...)
+	add(c.CheckAct(e.ActAt.Date, p)...)
 
 	_ = now
 	return problems

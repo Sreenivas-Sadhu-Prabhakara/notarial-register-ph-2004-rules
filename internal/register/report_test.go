@@ -336,3 +336,106 @@ func TestWeeksTouchingCoversTheWholeMonth(t *testing.T) {
 		t.Errorf("the weeks should reach the end of the month, last ends %s", WeekEnd(last))
 	}
 }
+
+// The 4 March 2025 amendment, in force 21 June 2025: duplicate originals go to
+// the Clerk of Court by e-mail as PDFs. A return sent before that keeps the
+// paper wording; the method is judged by the date the return goes.
+func TestTheDuplicateOriginalsGoByEmailFrom21June2025(t *testing.T) {
+	r := newTestRegister(t)
+	r.Commission.NotaryName = "Atty. A. Reyes"
+	for _, entry := range []Entry{
+		actOn("2025-05-06", 9, Acknowledgment, "Deed of Absolute Sale", Pesos(500)),
+		actOn("2025-05-06", 10, Acknowledgment, "Deed of Absolute Sale", Pesos(500)),
+		actOn("2025-05-07", 9, Jurat, "Affidavit of Loss", Pesos(200)),
+	} {
+		mustAppend(t, r, entry, "", NewStamp(entry.ActAt.Date, 17, 0))
+	}
+	may := MustParseDate("2025-05-01")
+
+	paper := r.Monthly(may, MustParseDate("2025-06-20"))
+	if paper.Transmittal != "paper" || paper.Email != nil || !strings.Contains(paper.Statement, "forwarded with this copy") {
+		t.Errorf("drawn on 20 June 2025: %q, email %v, statement %q", paper.Transmittal, paper.Email != nil, paper.Statement)
+	}
+
+	email := r.Monthly(may, MustParseDate("2025-06-21"))
+	if email.Transmittal != "email" || email.Email == nil {
+		t.Fatalf("drawn on 21 June 2025: %q", email.Transmittal)
+	}
+	if strings.Contains(email.Statement, "forwarded with this copy") || !strings.Contains(email.Statement, "electronic mail") {
+		t.Errorf("the e-mail-era statement reads %q", email.Statement)
+	}
+	pack := email.Email
+	if pack.Subject != "Notary Report of Atty. A. Reyes for May 2025" {
+		t.Errorf("subject = %q", pack.Subject)
+	}
+	for _, want := range []string{"Notary public: Atty. A. Reyes", "Compliance period: May 2025", "Submission of notarial report:",
+		"Number of documents or instruments: 2", "Inventory:\n1. Deed of Absolute Sale\n2. Deed of Absolute Sale"} {
+		if !strings.Contains(pack.Body, want) {
+			t.Errorf("the body lacks %q:\n%s", want, pack.Body)
+		}
+	}
+	// Two documents with the same title and date get the parties' names.
+	// Here the same principal signed both, so the document number is added too.
+	if len(pack.Files) != 2 || pack.Files[0] != "Deed of Absolute Sale 2025-05-06 Cruz Doc 1.pdf" || pack.Files[1] != "Deed of Absolute Sale 2025-05-06 Cruz Doc 2.pdf" {
+		t.Errorf("files = %q", pack.Files)
+	}
+	if len(pack.Cautions) == 0 || !strings.Contains(pack.Cautions[0], "No e-mail address of record") {
+		t.Errorf("a missing address of record is not called out: %q", pack.Cautions)
+	}
+	r.Commission.EmailOfRecord = "notary.reyes@lawoffice.example"
+	r.Commission.EmailNotifiedOn = MustParseDate("2025-06-15")
+	if again := r.Monthly(may, MustParseDate("2025-06-21")).Email; again.From != r.Commission.EmailOfRecord || len(again.Cautions) != 0 {
+		t.Errorf("with the address recorded: from %q cautions %q", again.From, again.Cautions)
+	}
+
+	// A return recorded as sent on 20 June 2025 keeps the paper wording when
+	// it is reopened later.
+	if err := r.MarkFiled(may, MustParseDate("2025-06-20"), "Hand-carried to the Office of the Clerk of Court", false); err != nil {
+		t.Fatal(err)
+	}
+	if later := r.Monthly(may, MustParseDate("2026-12-29")); later.Transmittal != "paper" || later.Email != nil {
+		t.Errorf("a return sent on 20 June 2025 reopened later reads %q", later.Transmittal)
+	}
+	// Acts before 21 June 2025 owe no electronic copy to signatories.
+	if len(paper.Copies) != 0 {
+		t.Errorf("copies owed for May 2025 acts: %+v", paper.Copies)
+	}
+}
+
+// Rule VI, Sec. 7 as amended: an electronic copy to each signatory within five
+// days, unless waived, for acts from 21 June 2025.
+func TestTheSignatoriesCopyIsTrackedPerAcknowledgment(t *testing.T) {
+	r := newTestRegister(t)
+	last := mustAppend(t, r, actOn("2025-06-20", 9, Acknowledgment, "Lease", Pesos(500)), "", NewStamp(MustParseDate("2025-06-20"), 17, 0))
+	first := mustAppend(t, r, actOn("2025-06-21", 9, Acknowledgment, "Lease", Pesos(500)), "", NewStamp(MustParseDate("2025-06-21"), 17, 0))
+	jurat := mustAppend(t, r, actOn("2025-06-23", 9, Jurat, "Affidavit", Pesos(200)), "", NewStamp(MustParseDate("2025-06-23"), 17, 0))
+
+	report := r.Monthly(MustParseDate("2025-06-01"), MustParseDate("2025-06-27"))
+	if len(report.Copies) != 1 || report.Copies[0].EntryID != first.ID {
+		t.Fatalf("copies = %+v; only the 21 June acknowledgment owes one", report.Copies)
+	}
+	if c := report.Copies[0]; c.DueOn.String() != "2025-06-26" || !c.Overdue {
+		t.Errorf("due %s overdue %v", c.DueOn, c.Overdue)
+	}
+	if err := r.MarkSignatoryCopy(last.ID, MustParseDate("2025-06-22"), false, ""); err == nil {
+		t.Error("a copy was recorded for an act before 21 June 2025")
+	}
+	if err := r.MarkSignatoryCopy(jurat.ID, MustParseDate("2025-06-24"), false, ""); err == nil {
+		t.Error("a copy was recorded against a jurat")
+	}
+	if err := r.MarkSignatoryCopy(first.ID, MustParseDate("2025-06-20"), false, ""); err == nil {
+		t.Error("a copy dated before the act was accepted")
+	}
+	if err := r.MarkSignatoryCopy(first.ID, MustParseDate("2025-06-24"), false, "e-mailed"); err != nil {
+		t.Fatal(err)
+	}
+	if c := r.Monthly(MustParseDate("2025-06-01"), MustParseDate("2025-06-27")).Copies[0]; c.Overdue || c.SentOn.String() != "2025-06-24" {
+		t.Errorf("after recording: %+v", c)
+	}
+	if err := r.MarkSignatoryCopy(first.ID, Date{}, true, "waived in writing"); err != nil {
+		t.Fatal(err)
+	}
+	if c := r.Monthly(MustParseDate("2025-06-01"), MustParseDate("2025-06-27")).Copies[0]; !c.Waived || !c.SentOn.Zero() {
+		t.Errorf("after waiver: %+v", c)
+	}
+}

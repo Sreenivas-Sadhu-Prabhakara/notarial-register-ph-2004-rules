@@ -226,7 +226,8 @@ func ParseEvidence(raw string) (Evidence, error) {
 // the form so that the commonest ones do not have to be typed out, and freely
 // editable: the tool stores whatever text the notary enters.
 //
-// Rule II, Section 12(a) as amended by A.M. No. 02-8-13-SC (10 February 2008)
+// Rule II, Section 12(a) as amended by the resolution of 19 February 2008 in A.M. No. 02-8-13-SC
+// (date per https://www.aureadalaw.com/post/amendments-to-2004-rules-on-notarial-practicesupreme-court-en-banc-resolution-march-4-2025-a-m-no )
 // requires "at least one current identification document issued by an official
 // agency bearing the photograph and signature of the individual" and then
 // enumerates examples. THIS LIST IS NOT THAT ENUMERATION and is not offered as

@@ -63,7 +63,7 @@ func TestACommissionWithNoDatesCoversNothingAndSaysSo(t *testing.T) {
 	if blank.Covers(MustParseDate("2026-05-04"), DefaultParams()) {
 		t.Error("a commission whose dates were never typed in must not be reported as covering an act")
 	}
-	problems := blank.CheckAct(MustParseDate("2026-05-04"))
+	problems := blank.CheckAct(MustParseDate("2026-05-04"), DefaultParams())
 	if !hasCaution(problems, "no commission dates are recorded") {
 		t.Errorf("the notary should be told the tool cannot check:\n%s", messages(problems))
 	}
@@ -79,11 +79,11 @@ func TestACommissionWithNoDatesCoversNothingAndSaysSo(t *testing.T) {
 func TestAnActOutsideTheTermIsFlaggedButStillRecordable(t *testing.T) {
 	commission := Commission{IssuedOn: MustParseDate("2026-01-05")}
 
-	before := commission.CheckAct(MustParseDate("2025-12-20"))
+	before := commission.CheckAct(MustParseDate("2025-12-20"), DefaultParams())
 	if !hasCaution(before, "before your commission took effect on 2026-01-05") {
 		t.Errorf("an act before the commission should be flagged:\n%s", messages(before))
 	}
-	after := commission.CheckAct(MustParseDate("2028-01-02"))
+	after := commission.CheckAct(MustParseDate("2028-01-02"), DefaultParams())
 	if !hasCaution(after, "after your commission expired on 2027-12-31") {
 		t.Errorf("an act after the commission should be flagged:\n%s", messages(after))
 	}
@@ -92,7 +92,7 @@ func TestAnActOutsideTheTermIsFlaggedButStillRecordable(t *testing.T) {
 			t.Errorf("the register must still record an act that was in fact performed:\n%s", messages(problems))
 		}
 	}
-	if problems := commission.CheckAct(MustParseDate("2026-05-04")); len(problems) != 0 {
+	if problems := commission.CheckAct(MustParseDate("2026-05-04"), DefaultParams()); len(problems) != 0 {
 		t.Errorf("an act inside the term should raise nothing:\n%s", messages(problems))
 	}
 }
@@ -173,5 +173,15 @@ func TestSignatureLeavesOutWhatWasNotFilledIn(t *testing.T) {
 	}
 	if strings.Contains(block, "Roll of Attorneys") {
 		t.Errorf("an unfilled field should be left out entirely, got %q", block)
+	}
+}
+
+// CheckAct reads the notary's own term length, not the default.
+func TestCheckActUsesTheEditedTerm(t *testing.T) {
+	commission := Commission{IssuedOn: MustParseDate("2026-01-05")}
+	p := DefaultParams()
+	p.CommissionTermYears = 3
+	if problems := commission.CheckAct(MustParseDate("2028-06-01"), p); len(problems) != 0 {
+		t.Errorf("an act inside an edited three-year term was flagged:\n%s", messages(problems))
 	}
 }

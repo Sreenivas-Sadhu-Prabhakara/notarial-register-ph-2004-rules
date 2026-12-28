@@ -67,6 +67,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/inspection", s.handleInspection)
 	s.mux.HandleFunc("POST /api/filed", s.handleFiled)
 	s.mux.HandleFunc("DELETE /api/filed", s.handleUnfile)
+	s.mux.HandleFunc("POST /api/signatory-copy", s.handleSignatoryCopy)
+	s.mux.HandleFunc("DELETE /api/signatory-copy", s.handleClearSignatoryCopy)
 	s.mux.HandleFunc("PUT /api/settings", s.handleSettings)
 }
 
@@ -483,6 +485,43 @@ func (s *Server) handleUnfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"unfiled": register.MonthLabel(month)})
+}
+
+type signatoryCopyRequest struct {
+	EntryID string        `json:"entryId"`
+	SentOn  register.Date `json:"sentOn"`
+	Waived  bool          `json:"waived"`
+	Note    string        `json:"note"`
+}
+
+// handleSignatoryCopy records the Rule VI, Sec. 7 copy for one acknowledgment.
+func (s *Server) handleSignatoryCopy(w http.ResponseWriter, r *http.Request) {
+	var in signatoryCopyRequest
+	if err := decodeBody(r, &in); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	if err := s.store.Write(func(reg *register.Register) error {
+		return reg.MarkSignatoryCopy(strings.TrimSpace(in.EntryID), in.SentOn, in.Waived, in.Note)
+	}); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"recorded": in.EntryID})
+}
+
+func (s *Server) handleClearSignatoryCopy(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimSpace(r.URL.Query().Get("entry"))
+	if err := s.store.Write(func(reg *register.Register) error {
+		if !reg.ClearSignatoryCopy(id) {
+			return fmt.Errorf("no copy to signatories is recorded for entry %q", id)
+		}
+		return nil
+	}); err != nil {
+		writeError(w, http.StatusNotFound, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"cleared": id})
 }
 
 type settingsRequest struct {

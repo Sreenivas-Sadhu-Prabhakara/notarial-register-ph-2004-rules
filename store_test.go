@@ -22,7 +22,7 @@ func tempStore(t *testing.T, backups int) *Store {
 func sampleEntry() register.Entry {
 	return register.Entry{
 		Kind:  register.KindAct,
-		ActAt: register.NewStamp(register.Today(), 9, 0),
+		ActAt: register.NewStamp(register.Today(), 0, 0), // midnight: never in the future, whatever hour the tests run
 		Act:   register.Acknowledgment,
 		Title: "Deed of Absolute Sale",
 		Parties: []register.Party{{

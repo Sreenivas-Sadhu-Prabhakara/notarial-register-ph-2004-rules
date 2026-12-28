@@ -35,6 +35,19 @@ type Register struct {
 	// the Clerk of Court under Rule VI, Section 2(h), keyed "YYYY-MM", with
 	// the date they went and a note of how.
 	Filed map[string]Filing `json:"filed"`
+	// SignatoryCopies records, per acknowledgment entry ID, that the
+	// electronic copy owed to the signatories under Rule VI, Sec. 7 (as
+	// amended, from 21 June 2025) was sent or waived. Like Filed it is the
+	// tool's bookkeeping about something done outside it, not a register line.
+	SignatoryCopies map[string]SignatoryCopy `json:"signatoryCopies,omitempty"`
+}
+
+// SignatoryCopy is the record that the signatories' electronic copy went, or
+// that every signatory waived it.
+type SignatoryCopy struct {
+	SentOn Date   `json:"sentOn"`
+	Waived bool   `json:"waived"`
+	Note   string `json:"note"`
 }
 
 // Filing is the record that a month's copies went to the Clerk of Court.
@@ -336,6 +349,46 @@ func (r *Register) MarkFiled(month Date, filedOn Date, note string, nilReturn bo
 	}
 	r.Filed[monthKey(month)] = Filing{FiledOn: filedOn, Note: clip(note, MaxTextLen), Nil: nilReturn}
 	return nil
+}
+
+// MarkSignatoryCopy records the Rule VI, Sec. 7 copy for one acknowledgment:
+// sent on a date, or waived. Only an acknowledgment dated on or after
+// DigitalTransmittalFrom owes one.
+func (r *Register) MarkSignatoryCopy(entryID string, sentOn Date, waived bool, note string) error {
+	e, ok := r.Find(entryID)
+	if !ok {
+		return fmt.Errorf("there is no entry %q", entryID)
+	}
+	if e.Kind != KindAct || e.Act != Acknowledgment {
+		return fmt.Errorf("entry %s is not an acknowledgment; the copy to signatories is recorded against acknowledgments", entryID)
+	}
+	if e.ActAt.Date.Before(DigitalTransmittalFrom) {
+		return fmt.Errorf("the act is dated %s, before the electronic-copy rule took effect on %s", e.ActAt.Date, DigitalTransmittalFrom)
+	}
+	if !waived {
+		if sentOn.Zero() {
+			return fmt.Errorf("say when the copy was sent, or record that it was waived")
+		}
+		if sentOn.Before(e.ActAt.Date) || sentOn.After(Today()) {
+			return fmt.Errorf("the copy is dated %s, which is before the act or in the future", sentOn)
+		}
+	} else {
+		sentOn = Date{}
+	}
+	if r.SignatoryCopies == nil {
+		r.SignatoryCopies = map[string]SignatoryCopy{}
+	}
+	r.SignatoryCopies[entryID] = SignatoryCopy{SentOn: sentOn, Waived: waived, Note: clip(note, MaxTextLen)}
+	return nil
+}
+
+// ClearSignatoryCopy takes back a copy record made by mistake.
+func (r *Register) ClearSignatoryCopy(entryID string) bool {
+	if _, ok := r.SignatoryCopies[entryID]; !ok {
+		return false
+	}
+	delete(r.SignatoryCopies, entryID)
+	return true
 }
 
 // Unfile removes a filing note that was recorded by mistake. It touches no

@@ -3,6 +3,7 @@ package register
 import (
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -26,9 +27,10 @@ type ActCount struct {
 // no entry to certify for the month, the notary shall forward a statement to
 // this effect in lieu of the certified copies.
 //
-// The tool draws the certified copy of the entries and tells the notary what
-// else has to go in the envelope. It forwards nothing itself: it has no
-// connection to any court and it holds no instruments.
+// From 21 June 2025 (DigitalTransmittalFrom) the duplicate originals go by
+// e-mail as PDFs, not in the envelope; the tool picks the method by the date
+// the return was, or is being, sent, and drafts the e-mail. It forwards
+// nothing itself: it has no connection to any court and holds no instruments.
 type MonthlyReport struct {
 	Month      Date   `json:"month"`
 	MonthLabel string `json:"monthLabel"`
@@ -78,6 +80,41 @@ type MonthlyReport struct {
 	// signs; and Basis the provision it rests on.
 	Statement string `json:"statement"`
 	Basis     string `json:"basis"`
+
+	// Transmittal is "paper" (duplicate originals in the envelope) for a
+	// return sent before DigitalTransmittalFrom and "email" from then on.
+	// TransmittalOn is the date it was judged by: the forwarded-on date when
+	// one is recorded, otherwise the day the report is drawn.
+	Transmittal   string `json:"transmittal"`
+	TransmittalOn Date   `json:"transmittalOn"`
+	// Email is the draft e-mail to the Clerk of Court, when duplicate
+	// originals are owed and the method is e-mail.
+	Email *EmailPack `json:"email,omitempty"`
+	// Copies is where each acknowledgment dated from 21 June 2025 stands on
+	// the electronic copy owed to its signatories (Rule VI, Sec. 7).
+	Copies []CopyStatus `json:"copies"`
+}
+
+// EmailPack is the e-mail Rule VI, Sec. 2(h) as amended asks for, drafted for
+// the notary to check and send from their own mailbox.
+type EmailPack struct {
+	From      string   `json:"from"`
+	Subject   string   `json:"subject"`
+	Body      string   `json:"body"`
+	Files     []string `json:"files"` // suggested PDF names, one per NeedDuplicateOriginal, same order
+	Checklist []string `json:"checklist"`
+	Cautions  []string `json:"cautions"`
+	Basis     string   `json:"basis"`
+}
+
+// CopyStatus is one acknowledgment's position on the signatories' copy.
+type CopyStatus struct {
+	EntryID   string `json:"entryId"`
+	DocNumber int    `json:"docNumber"`
+	DueOn     Date   `json:"dueOn"`
+	SentOn    Date   `json:"sentOn"`
+	Waived    bool   `json:"waived"`
+	Overdue   bool   `json:"overdue"`
 }
 
 // Monthly draws the return for the month the date falls in, as it stands on
@@ -161,8 +198,139 @@ func (r *Register) Monthly(month Date, asOf Date) MonthlyReport {
 		out.Weeks = append(out.Weeks, r.Weekly(week))
 	}
 
+	out.TransmittalOn = asOf
+	if out.Filed && !out.FiledOn.Zero() {
+		out.TransmittalOn = out.FiledOn
+	}
+	out.Transmittal = "paper"
+	if !out.TransmittalOn.Before(DigitalTransmittalFrom) {
+		out.Transmittal = "email"
+		if len(out.NeedDuplicateOriginal) > 0 {
+			out.Email = r.emailPack(out)
+		}
+	}
+	out.Copies = []CopyStatus{}
+	for _, e := range out.NeedDuplicateOriginal {
+		if e.ActAt.Date.Before(DigitalTransmittalFrom) {
+			continue
+		}
+		c := CopyStatus{EntryID: e.ID, DocNumber: e.DocNumber, DueOn: AddDays(e.ActAt.Date, SignatoryCopyDays)}
+		if rec, ok := r.SignatoryCopies[e.ID]; ok {
+			c.SentOn, c.Waived = rec.SentOn, rec.Waived
+		}
+		c.Overdue = !c.Waived && c.SentOn.Zero() && asOf.After(c.DueOn)
+		out.Copies = append(out.Copies, c)
+	}
+
 	out.Statement = r.monthlyStatement(out)
 	return out
+}
+
+// emailPack drafts the Rule VI, Sec. 2(h) e-mail (as amended from 21 June
+// 2025) for a month with duplicate originals to send.
+func (r *Register) emailPack(report MonthlyReport) *EmailPack {
+	name := r.Commission.NotaryName
+	if name == "" {
+		name = "[name of notary public]"
+	}
+	month := report.From.Time().Format("January 2006")
+	pack := &EmailPack{
+		From:    r.Commission.EmailOfRecord,
+		Subject: fmt.Sprintf("Notary Report of %s for %s", name, month),
+		Basis:   "Rule VI, Secs. 2(d) and 2(h) · Rule III, Sec. 15 · Rule VI, Sec. 7 · as amended, in force 21 June 2025",
+	}
+	sent := "[date and mode by which the certified copy of this month's entries was sent to the Clerk of Court]"
+	if report.Filed {
+		sent = report.FiledOn.String()
+		if report.Note != "" {
+			sent += ", " + report.Note
+		}
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "Notary public: %s\n", name)
+	fmt.Fprintf(&b, "Compliance period: %s\n", month)
+	fmt.Fprintf(&b, "Submission of notarial report: %s\n", sent)
+	fmt.Fprintf(&b, "Number of documents or instruments: %d\n", len(report.NeedDuplicateOriginal))
+	b.WriteString("Inventory:\n")
+	// File names: title and date; the parties' names where that is not
+	// unique (Rule VI, Sec. 2(d)); the document number if still not unique.
+	stems := make([]string, len(report.NeedDuplicateOriginal))
+	for round := 0; round < 3; round++ {
+		seen := map[string]int{}
+		for i, e := range report.NeedDuplicateOriginal {
+			if round == 0 {
+				stems[i] = pdfStem(e)
+			}
+			seen[stems[i]]++
+		}
+		for i, e := range report.NeedDuplicateOriginal {
+			if seen[stems[i]] > 1 && round == 0 {
+				stems[i] += " " + partyNames(e)
+			} else if seen[stems[i]] > 1 && round == 1 {
+				stems[i] += fmt.Sprintf(" Doc %d", e.DocNumber)
+			}
+		}
+	}
+	for i, e := range report.NeedDuplicateOriginal {
+		fmt.Fprintf(&b, "%d. %s\n", i+1, shortTitle(e))
+		pack.Files = append(pack.Files, stems[i]+".pdf")
+	}
+	pack.Body = b.String()
+	pack.Checklist = []string{
+		"Send only from your e-mail address of record, the one notified to the Executive Judge; not a personal, nonprofessional account (Rule III, Sec. 15).",
+		"One complete, legible PDF per document, reproducing the original as exactly as practicable; never split one document over several files (Rule VI, Sec. 2(d)).",
+		"Attach each PDF directly to the e-mail: no cloud-storage links, no ZIP or RAR, nothing that needs extracting or converting (Rule VI, Sec. 2(h)).",
+		"If the attachments are too large for one e-mail, send several, adding \"(batch 1 of 3)\", \"(batch 2 of 3)\" and so on to the subject.",
+		"Send each signatory an electronic copy, free of charge, within five days, unless the signatory waives it (Rule VI, Sec. 7); record it below.",
+		"The certified copy of the month's entries and the deadline (first ten days of the following month) are as before; the e-mail body states how and when the certified copy went. Check what your Clerk of Court accepts for it.",
+	}
+	if pack.From == "" {
+		pack.Cautions = append(pack.Cautions, "No e-mail address of record is entered under the notary's details. Rule III, Sec. 15: it must be notified to the Executive Judge before or with the first digital submission, and failing to do so is a ground to deny renewal.")
+	} else if r.Commission.EmailNotifiedOn.Zero() {
+		pack.Cautions = append(pack.Cautions, "No date is recorded for notifying the Executive Judge of your e-mail address of record (Rule III, Sec. 15).")
+	}
+	return pack
+}
+
+// shortTitle is the instrument's title as the inventory lists it.
+func shortTitle(e Entry) string {
+	t := strings.Join(strings.Fields(e.Title), " ")
+	if t == "" {
+		t = fmt.Sprintf("Doc. No. %d", e.DocNumber)
+	}
+	return t
+}
+
+// pdfStem is "<short title> <date of the act>", made safe as a file name.
+func pdfStem(e Entry) string {
+	t := []rune(shortTitle(e))
+	if len(t) > 60 {
+		t = t[:60]
+	}
+	clean := strings.Map(func(c rune) rune {
+		if strings.ContainsRune(`/\:*?"<>|`, c) || c < ' ' {
+			return ' '
+		}
+		return c
+	}, string(t))
+	return strings.Join(strings.Fields(clean), " ") + " " + e.ActAt.Date.String()
+}
+
+// partyNames is the principals' surnames, added to a file name only where two
+// documents would otherwise share one (Rule VI, Sec. 2(d)).
+func partyNames(e Entry) string {
+	names := []string{}
+	for _, p := range e.Parties {
+		if p.Role == Principal && len(names) < 2 {
+			if f := strings.Fields(p.Name); len(f) > 0 {
+				names = append(names, f[len(f)-1])
+			}
+		}
+	}
+	if len(names) == 0 {
+		return fmt.Sprintf("Doc %d", e.DocNumber)
+	}
+	return strings.Join(names, "-")
 }
 
 func (r *Register) monthlyStatement(report MonthlyReport) string {
@@ -176,6 +344,12 @@ func (r *Register) monthlyStatement(report MonthlyReport) string {
 			name, orDash(r.Commission.Territory), report.MonthLabel)
 	}
 	acknowledgments := len(report.NeedDuplicateOriginal)
+	if report.Transmittal == "email" {
+		return fmt.Sprintf(
+			"I, %s, notary public for %s, certify that the attached is a true and correct copy of the entries in my notarial register for the month of %s, comprising %d notarial act(s) recorded on page(s) %s of Book No. %s, of which %d is/are acknowledgment(s) whose duplicate original copies are transmitted by electronic mail from my e-mail address of record, pursuant to Rule VI, Sec. 2(h) of the 2004 Rules on Notarial Practice, as amended.",
+			name, orDash(r.Commission.Territory), report.MonthLabel, report.Acts,
+			pageRange(report.Entries), orDash(r.Commission.Book), acknowledgments)
+	}
 	return fmt.Sprintf(
 		"I, %s, notary public for %s, certify that the attached is a true and correct copy of the entries in my notarial register for the month of %s, comprising %d notarial act(s) recorded on page(s) %s of Book No. %s, of which %d is/are acknowledgment(s) for which a duplicate original copy of the instrument is forwarded with this copy, pursuant to Rule VI, Sec. 2(h) of the 2004 Rules on Notarial Practice.",
 		name, orDash(r.Commission.Territory), report.MonthLabel, report.Acts,

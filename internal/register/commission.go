@@ -33,6 +33,11 @@ type Commission struct {
 	// Rule VI, Section 2(h). It is free text because the address differs by
 	// court and the Rules name the officer, not an address.
 	ClerkOfCourt string `json:"clerkOfCourt"`
+	// EmailOfRecord is the address the duplicate originals are e-mailed from
+	// (Rule III, Sec. 15 as amended, from 21 June 2025), and EmailNotifiedOn
+	// the day it was notified to the Executive Judge.
+	EmailOfRecord   string `json:"emailOfRecord"`
+	EmailNotifiedOn Date   `json:"emailNotifiedOn"`
 	// RegularPlace is the notary's regular place of work or business —
 	// Rule II, Section 11. An act performed anywhere else has to record the
 	// address where it was performed: Rule VI, Section 2(a)(9).
@@ -61,6 +66,7 @@ func (c *Commission) Normalise() {
 	c.Court = clip(c.Court, MaxTextLen)
 	c.Territory = clip(c.Territory, MaxTextLen)
 	c.ClerkOfCourt = clip(c.ClerkOfCourt, MaxTextLen)
+	c.EmailOfRecord = clip(strings.TrimSpace(c.EmailOfRecord), 254)
 	c.RegularPlace = clip(c.RegularPlace, MaxTextLen)
 	c.Book = clip(c.Book, 40)
 }
@@ -128,13 +134,12 @@ func (c Commission) Covers(d Date, p Params) bool {
 // the term of a commission then the register still has to record it: a notary
 // who has done this needs the entry to exist, needs to know, and needs to take
 // advice. Refusing to write the line would only hide it.
-func (c Commission) CheckAct(d Date) []Problem {
+func (c Commission) CheckAct(d Date, p Params) []Problem {
 	problems := []Problem{}
 	if d.Zero() {
 		return problems
 	}
-	params := DefaultParams()
-	start, end := c.EffectiveStart(), c.TermEnd(params)
+	start, end := c.EffectiveStart(), c.TermEnd(p) // the notary's own term length, not the default
 	if start.Zero() || end.Zero() {
 		problems = append(problems, caution("Rule III, Sec. 11",
 			"no commission dates are recorded, so the tool cannot tell whether this act falls inside your commission; fill them in under the notary's details"))
