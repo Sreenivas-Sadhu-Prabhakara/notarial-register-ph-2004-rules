@@ -439,3 +439,37 @@ func TestTheSignatoriesCopyIsTrackedPerAcknowledgment(t *testing.T) {
 		t.Errorf("after waiver: %+v", c)
 	}
 }
+
+// A month forwarded in the e-mail period before this tool drafted the e-mail
+// was drawn with the paper wording; reopened, it says so rather than showing
+// the amended certification as if that had gone (review, 29 Dec 2026).
+func TestAMonthForwardedOnPaperWordingInTheEmailPeriodIsFlagged(t *testing.T) {
+	r := newTestRegister(t)
+	mustAppend(t, r, actOn("2025-06-23", 14, Acknowledgment, "Deed of Donation", Pesos(500)), "", NewStamp(MustParseDate("2025-06-23"), 17, 0))
+	june := MustParseDate("2025-06-01")
+	cases := []struct {
+		filedOn string
+		flagged bool
+	}{{"2025-07-08", true}, {"2026-12-28", true}, {"2026-12-29", false}}
+	for _, c := range cases {
+		if err := r.MarkFiled(june, MustParseDate(c.filedOn), "Hand-carried", false); err != nil {
+			t.Fatal(err)
+		}
+		got := r.Monthly(june, MustParseDate("2026-12-29"))
+		if (got.EarlierPaper != "") != c.flagged || (c.flagged && !strings.Contains(got.EarlierPaper, c.filedOn)) {
+			t.Errorf("forwarded %s: notice %q", c.filedOn, got.EarlierPaper)
+		}
+	}
+	if pack := r.Monthly(june, MustParseDate("2026-12-29")).Email; !strings.Contains(strings.Join(pack.Checklist, " "), "Rule V, Sec. 3") {
+		t.Errorf("the checklist does not say scanning and sending are free: %q", pack.Checklist)
+	}
+	// Nothing owed on paper, nothing to flag: a month with no acknowledgment.
+	r2 := newTestRegister(t)
+	mustAppend(t, r2, actOn("2025-06-23", 14, Jurat, "Affidavit of Loss", Pesos(200)), "", NewStamp(MustParseDate("2025-06-23"), 17, 0))
+	if err := r2.MarkFiled(june, MustParseDate("2025-07-08"), "", false); err != nil {
+		t.Fatal(err)
+	}
+	if got := r2.Monthly(june, MustParseDate("2026-12-29")); got.EarlierPaper != "" {
+		t.Errorf("a month with no duplicate originals was flagged: %q", got.EarlierPaper)
+	}
+}

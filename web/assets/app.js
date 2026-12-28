@@ -655,6 +655,7 @@
     if (report.note) verdict.appendChild(document.createTextNode(" " + report.note));
     verdict.appendChild(el("span", "b", report.basis));
     host.appendChild(verdict);
+    if (report.earlierPaper) host.appendChild(el("p", "verdict amber", report.earlierPaper));
 
     var statement = el("div", "statement");
     statement.appendChild(el("div", null, report.statement));
@@ -672,7 +673,7 @@
       if (report.email) drawEmail(host, report.email);
       var copies = {};
       (report.copies || []).forEach(function (c) { copies[c.entryId] = c; });
-      var list = el("table", "grid");
+      var list = el("table", "grid stack");
       var thead = el("thead"), headRow = el("tr");
       var cols = ["Doc. No.", "Page", "Date", "Instrument", "Principal"];
       if (report.email) cols.push("PDF file name");
@@ -690,6 +691,8 @@
           .map(function (p) { return p.name; }).join("; ")));
         if (report.email) row.appendChild(el("td", "mono", report.email.files[i]));
         if ((report.copies || []).length) row.appendChild(copyCell(copies[entry.id]));
+        // On a phone each row stacks, so every cell carries its column name.
+        Array.prototype.forEach.call(row.children, function (c, j) { c.setAttribute("data-label", cols[j]); });
         body.appendChild(row);
       });
       list.appendChild(body);

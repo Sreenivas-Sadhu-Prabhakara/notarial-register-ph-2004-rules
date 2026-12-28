@@ -163,3 +163,15 @@ td .late { color: var(--bad); font-weight: 600; }
 .copyrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
 .copyrow input[type=date] { width: auto; padding: 4px 6px; font-size: .8rem; }
 .btn.small { padding: 4px 10px; font-size: .8rem; }
+
+/* The duplicate originals: on a phone one block per instrument, so the file name and the signatories' copy are not off the edge. */
+@media (max-width: 640px) {
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; }
+  table.stack thead { display: none; }
+  table.stack tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  table.stack td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 14px; text-align: right; }
+  table.stack td::before { content: attr(data-label); font-family: var(--sans); color: var(--ink-3); text-align: left; flex: none; max-width: 45%; }
+  table.stack td.mono { overflow-wrap: anywhere; }
+  table.stack td { flex-wrap: wrap; }
+  table.stack .copyrow { flex-basis: 100%; justify-content: flex-end; }
+}

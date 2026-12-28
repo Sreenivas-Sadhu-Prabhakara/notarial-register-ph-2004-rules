@@ -67,6 +67,12 @@ const MonthlyReportDueDay = 10
 // A return sent before this date follows the paper wording it was drawn on.
 var DigitalTransmittalFrom = NewDate(2025, time.June, 21)
 
+// EmailPackFrom is the day this tool started drafting the e-mail return
+// (29 December 2026). A month recorded as forwarded from DigitalTransmittalFrom
+// up to the day before was drawn, by any earlier version of this tool, with the
+// paper wording: duplicate originals in the envelope. The report says so.
+var EmailPackFrom = NewDate(2026, time.December, 29)
+
 // SignatoryCopyDays is the five days of Rule VI, Sec. 7 as amended. The rule
 // counts them from completing the notarial act or from the deadline for the
 // Clerk of Court's copy; the tool shows the earlier, from the act.

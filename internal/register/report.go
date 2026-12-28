@@ -90,6 +90,9 @@ type MonthlyReport struct {
 	// Email is the draft e-mail to the Clerk of Court, when duplicate
 	// originals are owed and the method is e-mail.
 	Email *EmailPack `json:"email,omitempty"`
+	// EarlierPaper warns that a month forwarded in the e-mail period may have
+	// gone on paper, because this tool said so until EmailPackFrom.
+	EarlierPaper string `json:"earlierPaper,omitempty"`
 	// Copies is where each acknowledgment dated from 21 June 2025 stands on
 	// the electronic copy owed to its signatories (Rule VI, Sec. 7).
 	Copies []CopyStatus `json:"copies"`
@@ -207,6 +210,10 @@ func (r *Register) Monthly(month Date, asOf Date) MonthlyReport {
 		out.Transmittal = "email"
 		if len(out.NeedDuplicateOriginal) > 0 {
 			out.Email = r.emailPack(out)
+			if out.Filed && out.TransmittalOn.Before(EmailPackFrom) {
+				out.EarlierPaper = fmt.Sprintf("This month is recorded as forwarded on %s, after the e-mail rule took effect on %s. Until %s this tool told you to put the duplicate originals in the envelope with the certified copy, and its certification said they were forwarded with it. If that is how they went, they were not sent as Rule VI, Sec. 2(h) as amended requires: ask the Clerk of Court whether to send them now by e-mail from your address of record. The certification below is the amended wording, not the one drawn then.",
+					out.TransmittalOn, DigitalTransmittalFrom, EmailPackFrom)
+			}
 		}
 	}
 	out.Copies = []CopyStatus{}
@@ -282,6 +289,7 @@ func (r *Register) emailPack(report MonthlyReport) *EmailPack {
 		"Attach each PDF directly to the e-mail: no cloud-storage links, no ZIP or RAR, nothing that needs extracting or converting (Rule VI, Sec. 2(h)).",
 		"If the attachments are too large for one e-mail, send several, adding \"(batch 1 of 3)\", \"(batch 2 of 3)\" and so on to the subject.",
 		"Send each signatory an electronic copy, free of charge, within five days, unless the signatory waives it (Rule VI, Sec. 7); record it below.",
+		"Charge nothing for scanning, sending or storing the documents, or for the signatories' copies (Rule V, Sec. 3 and Rule VI, Sec. 7, as amended).",
 		"The certified copy of the month's entries and the deadline (first ten days of the following month) are as before; the e-mail body states how and when the certified copy went. Check what your Clerk of Court accepts for it.",
 	}
 	if pack.From == "" {
